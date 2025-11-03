@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cup Bomb 💣</title>
+<style>
+  body {
+    background: #0d1117;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+  h1 { margin-top: 30px; }
+  #game {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 10px;
+    width: 90%;
+    max-width: 600px;
+    margin: 30px auto;
+  }
+  .cup {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #1f6feb;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    position: relative;
+    margin: auto;
+  }
+  .cup.open {
+    transform: rotateX(180deg);
+  }
+  .cup-inner {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    font-weight: bold;
+  }
+  .cup-front {
+    background: #1f6feb;
+    color: #fff;
+  }
+  .cup-back {
+    background: #ff4d4d;
+    color: #fff;
+  }
+  .safe-back {
+    background: #00cc88 !important;
+  }
+  #result {
+    margin-top: 20px;
+    font-size: 1.4em;
+  }
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: #1f6feb;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<h1>💣 Cup Bomb Game 💣</h1>
+<p>Pick as many cups as you can without finding a bomb!</p>
+<div id="game"></div>
+<div id="result"></div>
+<button id="restartBtn">Restart</button>
+
+<script>
+const totalCups = 50;
+const bombsCount = 5; // updated to 5 bombs
+let bombPositions = [];
+let score = 0;
+const game = document.getElementById('game');
+const result = document.getElementById('result');
+const restartBtn = document.getElementById('restartBtn');
+
+function startGame() {
+  game.innerHTML = '';
+  result.innerHTML = '';
+  score = 0;
+  bombPositions = Array.from({length: bombsCount}, () => Math.floor(Math.random() * totalCups));
+
+  for (let i = 0; i < totalCups; i++) {
+    const cup = document.createElement('div');
+    cup.classList.add('cup');
+
+    const front = document.createElement('div');
+    front.classList.add('cup-inner', 'cup-front');
+    front.textContent = '☕';
+
+    const back = document.createElement('div');
+    back.classList.add('cup-inner', 'cup-back');
+    back.textContent = '💣';
+
+    cup.appendChild(front);
+    cup.appendChild(back);
+
+    cup.addEventListener('click', () => pickCup(i, cup, back));
+    game.appendChild(cup);
+  }
+}
+
+function pickCup(index, cup, back) {
+  if (cup.classList.contains('open')) return;
+
+  cup.classList.add('open');
+
+  if (bombPositions.includes(index)) {
+    back.textContent = '💥';
+    cup.classList.add('bomb');
+    result.innerHTML = `💥 You hit a bomb! Final Score: ${score}`;
+    disableCups();
+  } else {
+    back.classList.add('safe-back');
+    score++;
+    result.innerHTML = `Score: ${score}`;
+    if (score === totalCups - bombsCount) {
+      result.innerHTML = `🏆 You cleared all cups! Score: ${score}`;
+      disableCups();
+    }
+  }
+}
+
+function disableCups() {
+  const cups = document.querySelectorAll('.cup');
+  cups.forEach(c => c.style.pointerEvents = 'none');
+}
+
+restartBtn.addEventListener('click', startGame);
+
+startGame();
+</script>
+</body>
+</html>
+
+
